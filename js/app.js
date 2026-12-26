@@ -7,12 +7,14 @@
  */
 
 import {
+  parseBackup,
   loadTasksFromStorage,
   saveTasksToStorage,
   resetStorageToDefaults
 } from './storage.js';
 
 import {
+  tasksAsMarkdown,
   createTask,
   updateTask,
   toggleTaskStatus,
@@ -23,6 +25,7 @@ import {
 } from './tasks.js';
 
 import {
+  downloadText,
   elements,
   showToast,
   renderStats,
@@ -86,6 +89,45 @@ function syncUI() {
   );
 }
 
+function exportBackup(format) {
+  const json = format === 'json';
+  const text = json ? JSON.stringify(state.tasks, null, 2) : tasksAsMarkdown(state.tasks);
+  const date = new Date().toISOString().slice(0, 10);
+  downloadText(text, `devboard-backup-${date}.${format}`, json ? 'application/json' : 'text/markdown');
+  showToast('Task backup download started.', 'success');
+}
+
+async function importBackup() {
+  const [file] = elements.backupFile.files;
+  if (!file) return;
+  elements.backupFile.value = '';
+
+  let backup;
+  try {
+    backup = parseBackup(await file.text(), state.tasks);
+  } catch {
+    showToast('Could not read the backup. Choose a JSON array of tasks.', 'error');
+    return;
+  }
+
+  const { tasks, skipped } = backup;
+  if (!tasks.length) {
+    showToast(`No new tasks. Skipped ${skipped} invalid or duplicate entries.`);
+    return;
+  }
+
+  const merged = [...tasks, ...state.tasks];
+  if (!saveTasksToStorage(merged).success) {
+    showToast('Could not save the import. Your tasks are unchanged.', 'error');
+    return;
+  }
+  state.tasks = merged;
+  syncUI();
+  const count = tasks.length === 1 ? '1 task' : `${tasks.length} tasks`;
+  const note = skipped ? ` Skipped ${skipped} invalid or duplicate entries.` : '';
+  showToast(`Imported ${count}.${note}`, 'success');
+}
+
 /**
  * Persists current state tasks to LocalStorage and alerts on write failure.
  */
@@ -100,6 +142,17 @@ function persistTasks() {
  * Binds all user interaction handlers.
  */
 function bindEvents() {
+  elements.exportJson.addEventListener('click', () => exportBackup('json'));
+  elements.exportMarkdown.addEventListener('click', () => exportBackup('md'));
+  elements.importJson.addEventListener('click', () => elements.backupFile.click());
+  elements.backupFile.addEventListener('change', importBackup);
+  elements.backups.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && elements.backups.open) {
+      elements.backups.open = false;
+      elements.backups.querySelector('summary').focus();
+    }
+  });
+
   // --- New Task Form Submission ---
   if (elements.taskForm) {
     elements.taskForm.addEventListener('submit', handleCreateTask);

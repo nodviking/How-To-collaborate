@@ -67,6 +67,26 @@
               <kbd class="shortcut-key">?</kbd>
             </button>
           </li>
+          <li>
+            <details id="task-backups">
+              <summary class="nav-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M3 4h18v5H3zM5 9v11h14V9M9 13h6"></path>
+                </svg>
+                Task backups
+                <svg class="backup-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m6 4 4 4-4 4"></path>
+                </svg>
+              </summary>
+              <div class="backup-actions">
+                <button type="button" class="nav-link" id="export-json">Export as JSON</button>
+                <button type="button" class="nav-link" id="export-markdown">Export as Markdown</button>
+                <button type="button" class="nav-link" id="import-json" aria-describedby="import-hint">Import JSON</button>
+                <input type="file" id="backup-file" accept=".json,application/json" hidden>
+                <p id="import-hint">Import adds new tasks and keeps existing ones.</p>
+              </div>
+            </details>
+          </li>
         </ul>
 
         <div class="nav-group-label">GIT ENVIRONMENT</div>

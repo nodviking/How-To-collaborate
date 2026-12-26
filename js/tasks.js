@@ -6,6 +6,8 @@
  * filtering, searching, and statistics calculation.
  */
 
+export const TASK_LABELS = ['task', 'feature', 'bug', 'enhancement', 'documentation'];
+
 /**
  * Validates task title input.
  * Ensures title is non-empty, contains non-whitespace characters, and doesn't exceed length limits.
@@ -56,8 +58,7 @@ export function createTask({ title, description = '', label = 'task' }) {
     return { success: false, task: null, error: validation.error };
   }
 
-  const validLabels = ['task', 'feature', 'bug', 'enhancement', 'documentation'];
-  const sanitizedLabel = validLabels.includes(label) ? label : 'task';
+  const sanitizedLabel = TASK_LABELS.includes(label) ? label : 'task';
 
   const task = {
     id: generateTaskId(),
@@ -97,8 +98,7 @@ export function updateTask(tasks, taskId, updates) {
     updatedTitle = validation.value;
   }
 
-  const validLabels = ['task', 'feature', 'bug', 'enhancement', 'documentation'];
-  const updatedLabel = updates.label && validLabels.includes(updates.label) 
+  const updatedLabel = updates.label && TASK_LABELS.includes(updates.label)
     ? updates.label 
     : existingTask.label || 'task';
 
@@ -208,4 +208,21 @@ export function getTaskStats(tasks) {
     completed,
     completionPercentage
   };
+}
+
+/** Preserve cell boundaries and display user text literally in a Markdown table. */
+export function tasksAsMarkdown(tasks) {
+  const cell = value => String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/[\\|`*_~\[\]]/g, '\\$&')
+    .replace(/\r\n?|\n/g, '<br>');
+
+  const lines = ['| Done | Task | Label | Description |', '| --- | --- | --- | --- |'];
+  for (const task of tasks) {
+    const done = task.completed ? '[x]' : '[ ]';
+    lines.push(`| ${done} | ${cell(task.title)} | ${cell(task.label)} | ${cell(task.description)} |`);
+  }
+  return lines.join('\n') + '\n';
 }

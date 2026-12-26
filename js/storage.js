@@ -6,6 +6,8 @@
  * Includes defensive schema validation to recover gracefully from malformed data.
  */
 
+import { TASK_LABELS, validateTaskTitle } from './tasks.js';
+
 const STORAGE_KEY = 'devboard_tasks_v1';
 
 /**
@@ -57,6 +59,41 @@ export function isValidTaskSchema(item) {
     candidate.title.trim().length > 0 &&
     typeof candidate.completed === 'boolean'
   );
+}
+
+/**
+ * Import only recognized fields. Keep the first valid copy of each ID so
+ * restoring the same backup twice never duplicates or overwrites a task.
+ */
+export function parseBackup(text, existing) {
+  const items = JSON.parse(text);
+  if (!Array.isArray(items)) throw new TypeError('Expected a task array.');
+
+  const seen = new Set(existing.map(task => task.id));
+  const tasks = [];
+  for (const item of items) {
+    if (!isValidTaskSchema(item) || seen.has(item.id)) continue;
+    const title = validateTaskTitle(item.title);
+    if (!title.isValid) continue;
+    const { description = '', label = 'task' } = item;
+    if (typeof description !== 'string' || description.length > 500) continue;
+
+    tasks.push({
+      id: item.id,
+      title: title.value,
+      completed: item.completed,
+      description,
+      label: TASK_LABELS.includes(label) ? label : 'task',
+      createdAt: validTimestamp(item.createdAt) || new Date().toISOString(),
+      updatedAt: validTimestamp(item.updatedAt)
+    });
+    seen.add(item.id);
+  }
+  return { tasks, skipped: items.length - tasks.length };
+}
+
+function validTimestamp(value) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : null;
 }
 
 /**

@@ -49,6 +49,7 @@ Experience DevBoard directly in your browser without any installation:
 - **Edit Tasks:** Update task title, description, and label via a dedicated modal dialog with focus trapping.
 - **Delete Confirmation:** Prevent accidental loss through an accessible confirmation modal.
 - **Input Validation:** Clear inline error messages and visual warnings when attempting to submit blank or invalid titles.
+- **Task backups** — Use **Workspace → Task backups** to download all tasks as JSON or a Markdown table, even with a filter active. Import a JSON backup to add tasks. Existing IDs and invalid entries are skipped.
 - **Defensive Persistence:** Tasks persist in browser `localStorage`. Malformed or corrupted entries are caught and sanitized gracefully without crashing.
 
 ### 🔍 Filtering, Search & Metrics
@@ -250,7 +251,6 @@ Before opening a Pull Request or tagging a release, run through this concise che
 - No backend authentication or multi-user access (deliberately kept simple for beginner workshops).
 
 ### Ideas for Future Workshop PRs
-- [ ] Export and import tasks as a JSON file.
 - [ ] Drag-and-drop task reordering.
 - [ ] Due date picker with "Overdue" visual indicator.
 - [ ] Filter by label tag (`bug`, `feature`, `documentation`).

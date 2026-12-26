@@ -10,6 +10,13 @@
  * References to frequently used DOM elements.
  */
 export const elements = {
+  // Workspace backups
+  backups: document.getElementById('task-backups'),
+  exportJson: document.getElementById('export-json'),
+  exportMarkdown: document.getElementById('export-markdown'),
+  importJson: document.getElementById('import-json'),
+  backupFile: document.getElementById('backup-file'),
+
   // Stats
   statTotal: document.getElementById('stat-total'),
   statPending: document.getElementById('stat-pending'),
@@ -505,4 +512,14 @@ export function clearInputError(inputEl, errorEl) {
     errorEl.textContent = '';
     errorEl.classList.remove('visible');
   }
+}
+
+/** Start a local download, then release the object URL once the browser has it. */
+export function downloadText(text, filename, type) {
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
